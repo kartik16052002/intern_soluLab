@@ -1,0 +1,38 @@
+import express from "express";
+import cors from "cors";
+import { createOrder, pay, sendEmail } from "./db.js";
+import { authMiddleware } from "./middleware/auth.js";
+
+const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+  })
+);
+
+app.use(express.json());
+
+app.post("/order", authMiddleware, async (req, res) => {
+  const { cart } = req.body;
+  const userId = req.userId;
+
+  // sample demo
+  const paymentResult = await pay(cart, userId);
+  const orderId = await createOrder(cart, userId);
+  const emailResult = await sendEmail(orderId, userId);
+
+  return res.json({ orderId, paymentResult, emailResult });
+});
+
+
+app.use((err, req, res, next) => {
+  return res.status(err.status || 500).json(err.message);
+});
+
+app.listen(8000, () => {
+  console.log(`Server is running on port 8000`);
+});
+
+
+
